@@ -44,7 +44,7 @@ public class EstiloServiceImpl implements EstiloService {
     // Crea el estilo con los datos del request. Las relaciones llegan como ids y se resuelven en el service.
     @Override
     public Estilo crearEstilo(EstiloRequest request) {
-        estiloRepository.findByNombreEstilo(request.getNombre_estilo())
+        estiloRepository.findByNombreEstiloIgnoreCase(request.getNombre_estilo())
                 .ifPresent(e -> {
                     throw new EstiloDuplicadoException(request.getNombre_estilo());
                 });
@@ -74,7 +74,7 @@ public class EstiloServiceImpl implements EstiloService {
                 );
 
         estiloRepository
-                .findByNombreEstilo(request.getNombre_estilo())
+                .findByNombreEstiloIgnoreCase(request.getNombre_estilo())
                 .ifPresent(existente -> {
 
                     if (!existente.getId().equals(id)) {

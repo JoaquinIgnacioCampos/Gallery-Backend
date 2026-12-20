@@ -17,12 +17,12 @@ public interface UsuarioRepository extends JpaRepository<Usuario,Long> {
     @Override
     Optional<Usuario> findById(Long usuario_id);
 
-    // Busca un usuario por su nombre de usuario. Se usa para el login y para no repetir datos.
-    @Query("select u from Usuario u where u.nombre_usuario = ?1")
+    // Busca un usuario por su nombre de usuario, sin distinguir mayusculas. Se usa para no repetir datos.
+    @Query("select u from Usuario u where lower(u.nombre_usuario) = lower(?1)")
     Optional<Usuario> findByNombre(String nombre_usuario);
 
-    // Busca un usuario por su email. Se usa para el login y para no repetir datos.
-    @Query("select u from Usuario u where u.email_usuario = ?1")
+    // Busca un usuario por su email, sin distinguir mayusculas. Se usa para el login y para no repetir datos.
+    @Query("select u from Usuario u where lower(u.email_usuario) = lower(?1)")
     Optional<Usuario> findByEmail(String email_usuario);
 
     // Los nombres de varios usuarios en una sola consulta, sin cargar la entidad (que arrastra el carrito y el
