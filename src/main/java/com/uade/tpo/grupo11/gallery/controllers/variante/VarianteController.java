@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 // Recibe las peticiones HTTP de las variantes y devuelve la respuesta con su codigo. La logica vive en el service.
 @RestController

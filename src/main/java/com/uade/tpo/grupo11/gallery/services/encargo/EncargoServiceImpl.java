@@ -15,7 +15,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 
 // Logica de negocio de los encargos: valida, resuelve las relaciones y coordina los repositorios.
 @Service

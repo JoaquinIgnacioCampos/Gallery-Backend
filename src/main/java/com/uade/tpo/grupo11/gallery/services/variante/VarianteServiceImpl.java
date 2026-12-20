@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Objects;
 
 // Logica de negocio de las variantes: valida, resuelve las relaciones y coordina los repositorios.

@@ -13,7 +13,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 
 // Recibe las peticiones HTTP de las facturas y devuelve la respuesta con su codigo. La logica vive en el service.
 @RestController

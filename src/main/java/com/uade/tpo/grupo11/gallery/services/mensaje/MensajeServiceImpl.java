@@ -16,7 +16,6 @@ import com.uade.tpo.grupo11.gallery.security.OwnershipGuard;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 
 // Logica de negocio de los mensajes: valida, resuelve las relaciones y coordina los repositorios.
 @Service

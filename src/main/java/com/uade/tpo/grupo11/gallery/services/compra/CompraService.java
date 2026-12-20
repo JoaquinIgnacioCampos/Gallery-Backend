@@ -7,7 +7,6 @@ import com.uade.tpo.grupo11.gallery.entities.Compra;
 import com.uade.tpo.grupo11.gallery.entities.Usuario;
 import com.uade.tpo.grupo11.gallery.services.filtro.FiltroPorEntregaYFecha;
 
-import java.util.List;
 
 // Contrato: que sabe hacer el servicio de las compras. La implementacion es la que lleva la logica.
 public interface CompraService {

@@ -7,7 +7,6 @@ import com.uade.tpo.grupo11.gallery.entities.Usuario;
 import com.uade.tpo.grupo11.gallery.entities.enums.Rol;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 
 // Contrato: que sabe hacer el servicio de los usuarios. La implementacion es la que lleva la logica.
 @Service

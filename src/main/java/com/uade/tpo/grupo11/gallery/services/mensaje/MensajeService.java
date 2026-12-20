@@ -4,7 +4,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import com.uade.tpo.grupo11.gallery.entities.Mensaje;
 import com.uade.tpo.grupo11.gallery.entities.Usuario;
-import java.util.List;
 
 // Contrato: que sabe hacer el servicio de los mensajes. La implementacion es la que lleva la logica.
 public interface MensajeService {

@@ -6,7 +6,6 @@ import com.uade.tpo.grupo11.gallery.controllers.factura.FacturaRequest;
 import com.uade.tpo.grupo11.gallery.entities.Factura;
 import com.uade.tpo.grupo11.gallery.entities.Usuario;
 
-import java.util.List;
 
 // Contrato: que sabe hacer el servicio de las facturas. La implementacion es la que lleva la logica.
 public interface FacturaService {
