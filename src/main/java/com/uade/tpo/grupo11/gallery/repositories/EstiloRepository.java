@@ -10,5 +10,5 @@ import java.util.Optional;
 @Repository
 public interface EstiloRepository extends JpaRepository<Estilo, Long> {
     // Busca un estilo por su nombre, para no cargar dos veces el mismo.
-    Optional<Estilo> findByNombreEstilo(String nombreEstilo);
+    Optional<Estilo> findByNombreEstiloIgnoreCase(String nombreEstilo);
 }
