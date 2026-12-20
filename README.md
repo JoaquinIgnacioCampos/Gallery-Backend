@@ -1,46 +1,62 @@
 # Atelier Attack — Backend
 
-API REST de una galería online de obras originales: catálogo, carrito y compra (con una factura por artista),
-encargos a medida con precio acordado, panel del artista y administración.
-TPO de Aplicaciones Interactivas (UADE), grupo 11. El frontend está en
+[Leer en español](README.es.md)
+
+REST API for an online gallery of original artworks: catalog, cart and checkout (one invoice per artist),
+commissions with an agreed price, an artist dashboard and administration.
+Built for the Interactive Applications course at UADE (group 11). The React frontend lives in
 [Gallery-Frontend](https://github.com/Pili-v/Gallery-Frontend).
 
-**Stack:** Java 17, Spring Boot (Web, Security con JWT, Data JPA), MySQL y Cloudinary para las fotos.
+**Stack:** Java 17, Spring Boot 4 (Web, Security with JWT, Data JPA), PostgreSQL, Cloudinary for images,
+springdoc (Swagger UI).
 
-## Cómo correrlo
+## Run it locally
 
-Necesita Java 17 o superior, MySQL 8 y una cuenta de Cloudinary.
+You need Java 17+, Docker and a free [Cloudinary](https://cloudinary.com) account (only for image uploads).
 
-1. Crear una base vacía: `CREATE DATABASE gallery;`
-2. Copiar `src/main/resources/application.properties.example` a `application.properties` (no se versiona) y completar
-   la conexión a MySQL, la clave del JWT y `cloudinary.url`.
-3. Levantar la API en `http://localhost:8080`:
+1. Start the database: `docker compose up -d`
+2. Copy `src/main/resources/application.properties.example` to `application.properties` (it is not versioned) and set
+   the JWT secret and `cloudinary.url`. The database values already match `docker-compose.yml`.
+3. Start the API at `http://localhost:8080`:
 
 ```bash
-./mvnw spring-boot:run      # en Windows: .\mvnw.cmd spring-boot:run
+./mvnw spring-boot:run      # on Windows: .\mvnw.cmd spring-boot:run
 ```
 
-Las tablas se crean solas al arrancar. Para ver datos de ejemplo se importa el export de la demo (`gallery-demo.sql`,
-se entrega aparte): `mysql -u <usuario> -p --default-character-set=utf8mb4 -e "source gallery-demo.sql"`. Las fotos de
-la demo viven en la cuenta de Cloudinary del equipo.
+Tables are created on startup. Interactive API documentation is at
+[`/swagger-ui.html`](http://localhost:8080/swagger-ui.html).
 
-## Cómo está organizado
+## Architecture
 
-`controllers` (HTTP y validación de entrada) → `services` (reglas de negocio) → `repositories` (JPA). Además: `entities`,
-`exceptions` (con un manejador global que responde 400, 403, 404 y 409 con un mensaje claro), `security` (JWT y control
-de quién es dueño de cada recurso) y `config`.
+`controllers` (HTTP and input validation) → `services` (business rules) → `repositories` (Spring Data JPA).
+Also: `entities`, `exceptions` (a global handler maps them to 400, 403, 404 and 409 with a clear message),
+`security` (JWT and resource ownership checks) and `config`.
 
-## Reglas principales
+## Main rules
 
-- **Roles:** `CLIENTE`, `ARTISTA`, `ARTISTA_CLIENTE` y `ADMIN`. La identidad sale siempre del token, no del cuerpo del pedido.
-- **Compra:** el checkout es una transacción que bloquea el carrito, valida disponibilidad y stock de todo antes de
-  tocar nada, congela los precios en la factura y descuenta el stock.
-- **Precios:** un descuento rige solo con fecha de fin vigente. El carrito y la compra calculan el mismo precio.
-- **Encargos:** el artista propone el precio, el cliente lo acepta (viendo el monto) y recién al pagar se emite la factura.
-- **Obras:** se dan de baja de forma lógica. Cada obra viaja con sus variantes e imágenes; la galería se guarda completa o no se guarda.
-- **Listas:** paginadas (máximo 100 por página); una lista vacía responde 204.
+- **Roles:** `CLIENTE`, `ARTISTA`, `ARTISTA_CLIENTE` and `ADMIN`. The caller's identity always comes from the token,
+  never from the request body.
+- **Checkout:** a single transaction that locks the cart, validates availability and stock for every item before
+  writing anything, freezes prices in the invoice and decrements stock.
+- **Prices:** a discount applies only while its end date has not passed. Cart and checkout compute the same price.
+- **Commissions:** the artist proposes a price, the client accepts it (seeing the amount) and the invoice is issued
+  only on payment.
+- **Artworks:** soft-deleted. Each one travels with its variants and images; the gallery is saved whole or not at all.
+- **Lists:** paginated (100 per page at most); an empty list answers 204.
 
-## Crear un perfil de artista
+## Design decisions
 
-`POST /api/usuarios/me/perfil-artista` con `Authorization: Bearer <token>` y el cuerpo
-`{ "nombre_artistico": "…", "acepta_encargos": true }`. El cliente pasa a `ARTISTA_CLIENTE`.
+Short records of the choices that shape the code, in [`docs/adr`](docs/adr):
+
+1. [PostgreSQL instead of MySQL](docs/adr/0001-postgresql.md)
+2. [Roles by composition](docs/adr/0002-roles-by-composition.md)
+3. [Transactional checkout](docs/adr/0003-transactional-checkout.md)
+4. [Frozen prices and derived discounts](docs/adr/0004-frozen-prices.md)
+5. [Atomic stock decrement](docs/adr/0005-atomic-stock.md)
+6. [Commission payment and invoicing](docs/adr/0006-commission-payment.md)
+7. [Images in external storage](docs/adr/0007-image-storage.md)
+
+## Create an artist profile
+
+`POST /api/usuarios/me/perfil-artista` with `Authorization: Bearer <token>` and the body
+`{ "nombre_artistico": "…", "acepta_encargos": true }`. A `CLIENTE` becomes `ARTISTA_CLIENTE`.
