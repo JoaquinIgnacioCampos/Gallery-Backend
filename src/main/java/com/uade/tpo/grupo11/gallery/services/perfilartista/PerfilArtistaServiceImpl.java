@@ -115,14 +115,7 @@ public class PerfilArtistaServiceImpl implements PerfilArtistaService {
     // Sin resultados: 204 (ListaVaciaException).
     @Override
     public Page<PerfilArtista> buscarPerfilArtistas(String q, List<Long> estiloId, PageRequest pageable) {
-        // Texto en minuscula y con % _ ! escapados para que se busquen literalmente.
-        String patron = null;
-        if (q != null && !q.isBlank()) {
-            patron = "%" + q.trim().toLowerCase()
-                    .replace("!", "!!")
-                    .replace("%", "!%")
-                    .replace("_", "!_") + "%";
-        }
+        String patron = TextoDeBusqueda.patron(q);
 
         // Estilos: sin repetidos. Lista vacia = sin filtro (se manda un id de relleno que no se usa).
         List<Long> estiloIds = estiloId == null ? List.of() : estiloId.stream().distinct().toList();

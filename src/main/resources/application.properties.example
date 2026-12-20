@@ -4,6 +4,8 @@ spring.datasource.url=jdbc:postgresql://localhost:5432/gallery
 spring.datasource.username=gallery
 spring.datasource.password=gallery
 spring.jpa.hibernate.ddl-auto=update
+# Ejecuta schema.sql (extension unaccent para las busquedas)
+spring.sql.init.mode=always
 spring.jpa.show-sql=true
 spring.servlet.multipart.max-file-size=10MB
 spring.servlet.multipart.max-request-size=10MB

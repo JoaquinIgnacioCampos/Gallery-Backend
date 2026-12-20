@@ -1,5 +1,6 @@
 package com.uade.tpo.grupo11.gallery.services.obra;
 
+import com.uade.tpo.grupo11.gallery.services.filtro.TextoDeBusqueda;
 import com.uade.tpo.grupo11.gallery.exceptions.ListaVaciaException;
 
 import org.springframework.data.domain.Page;
@@ -77,15 +78,7 @@ public class ObraServiceImpl implements ObraService {
             throw new IllegalArgumentException("Orden invalido: usar recientes, menor-precio o mayor-precio.");
         }
 
-        // Texto: sin espacios sobrantes, en minuscula, y con % _ ! escapados para que se busquen literalmente.
-        String patron = null;
-        if (q != null && !q.isBlank()) {
-            String limpio = q.trim().toLowerCase()
-                    .replace("!", "!!")
-                    .replace("%", "!%")
-                    .replace("_", "!_");
-            patron = "%" + limpio + "%";
-        }
+        String patron = TextoDeBusqueda.patron(q);
 
         // Verificar existencia de entidades si se envían los IDs
         if (artistaId != null && !perfilArtistaRepository.existsById(artistaId)) {

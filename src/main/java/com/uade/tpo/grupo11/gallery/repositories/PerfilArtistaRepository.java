@@ -37,12 +37,12 @@ public interface PerfilArtistaRepository extends JpaRepository<PerfilArtista, Lo
     // obras PUBLICADAS del artista (la misma regla del catalogo): alcanza con que tenga obras de ALGUNO
     // de los estilos elegidos. Pageable debe venir SIN sort: el orden lo define la consulta.
     @Query(value = "SELECT a FROM PerfilArtista a WHERE "
-            + "(:patron IS NULL OR LOWER(a.nombre_artistico) LIKE :patron ESCAPE '!') "
+            + "(:patron IS NULL OR cast(function('unaccent', LOWER(a.nombre_artistico)) as string) LIKE :patron ESCAPE '!') "
             + "AND (:cantidadEstilos = 0 OR EXISTS (SELECT 1 FROM Obra o JOIN o.estilos e "
             + "WHERE o.artista = a AND e.id IN :estiloIds AND " + ObraRepository.PUBLICADA + ")) "
             + "ORDER BY a.id ASC",
             countQuery = "SELECT COUNT(a) FROM PerfilArtista a WHERE "
-                    + "(:patron IS NULL OR LOWER(a.nombre_artistico) LIKE :patron ESCAPE '!') "
+                    + "(:patron IS NULL OR cast(function('unaccent', LOWER(a.nombre_artistico)) as string) LIKE :patron ESCAPE '!') "
                     + "AND (:cantidadEstilos = 0 OR EXISTS (SELECT 1 FROM Obra o JOIN o.estilos e "
                     + "WHERE o.artista = a AND e.id IN :estiloIds AND " + ObraRepository.PUBLICADA + "))")
     Page<PerfilArtista> buscar(@Param("patron") String patron,

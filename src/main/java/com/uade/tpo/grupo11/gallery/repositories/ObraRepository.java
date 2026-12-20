@@ -34,8 +34,8 @@ public interface ObraRepository extends JpaRepository<Obra, Long> {
             + "AND (:cantidadEstilos = 0 OR e.id IN :estiloIds) "
             + "AND (:precioMin IS NULL OR" + PRECIO_VIGENTE + ">= :precioMin) "
             + "AND (:precioMax IS NULL OR" + PRECIO_VIGENTE + "<= :precioMax) "
-            + "AND (:patron IS NULL OR LOWER(o.nombre_obra) LIKE :patron ESCAPE '!' "
-            + "     OR LOWER(o.artista.nombre_artistico) LIKE :patron ESCAPE '!') ";
+            + "AND (:patron IS NULL OR cast(function('unaccent', LOWER(o.nombre_obra)) as string) LIKE :patron ESCAPE '!' "
+            + "     OR cast(function('unaccent', LOWER(o.artista.nombre_artistico)) as string) LIKE :patron ESCAPE '!') ";
 
     @Query("SELECT o FROM Obra o WHERE " + PUBLICADA)
     Page<Obra> findDelCatalogo(Pageable pageable);
@@ -59,7 +59,7 @@ public interface ObraRepository extends JpaRepository<Obra, Long> {
             + "AND (:estadoDeVenta = 0 OR (:estadoDeVenta = 1 AND obra.en_venta = true) "
             + "OR (:estadoDeVenta = 2 AND obra.en_venta = false)) "
             + "AND (:cantidadEstilos = 0 OR estilo.id IN :estiloIds) "
-            + "AND (:patronDeNombre IS NULL OR LOWER(obra.nombre_obra) LIKE :patronDeNombre ESCAPE '!') "
+            + "AND (:patronDeNombre IS NULL OR cast(function('unaccent', LOWER(obra.nombre_obra)) as string) LIKE :patronDeNombre ESCAPE '!') "
             + "AND (:soloConVariantesSinStock = false OR EXISTS (SELECT 1 FROM Variante varianteSinStock "
             + "WHERE varianteSinStock.obra = obra AND varianteSinStock.stock_variante = 0)) ";
 
