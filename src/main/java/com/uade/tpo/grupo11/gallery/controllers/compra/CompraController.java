@@ -2,7 +2,6 @@ package com.uade.tpo.grupo11.gallery.controllers.compra;
 
 import com.uade.tpo.grupo11.gallery.controllers.paginacion.Paginacion;
 import org.springframework.data.domain.Page;
-import com.uade.tpo.grupo11.gallery.controllers.factura.FacturaResponse;
 import com.uade.tpo.grupo11.gallery.entities.Compra;
 import com.uade.tpo.grupo11.gallery.entities.Usuario;
 import com.uade.tpo.grupo11.gallery.services.filtro.FiltroPorEntregaYFecha;
@@ -18,7 +17,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 
 // Recibe las peticiones HTTP de las compras y devuelve la respuesta con su codigo. La logica vive en el service.
 @RestController
@@ -98,18 +96,4 @@ public class CompraController {
         compraService.deleteCompra(compraId);
     }
 
-/*      //Lo deje comentado porque la busqueda de las facturas por compra ya lo hace la clase Factura
-        //Si quieren hacer la logica de la factura desde aca, hay que borrar lel metodo de factura y hacer lo de los permisos con esta clase
-    // Devuelve las facturas de la compra.
-    @GetMapping("/{compraId}/facturas")
-    public ResponseEntity<List<FacturaResponse>> getFacturasByCompra(
-            @PathVariable Long compraId,
-            @AuthenticationPrincipal Usuario usuarioLogueado) {
-
-        List<FacturaResponse> result = facturaService.getFacturasByCompra(compraId, usuarioLogueado).stream()
-                .map(FacturaResponse::fromEntity)
-                .toList();
-        return ResponseEntity.ok(result);
-    }
-*/
 }

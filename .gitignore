@@ -35,3 +35,9 @@ build/
 ### CONFIG ###
 /src/main/resources/application.properties
 /informes/Pruebas_API_Gallery.docx
+
+### SECRETS ###
+.env
+.env.*
+!.env.example
+*.pem

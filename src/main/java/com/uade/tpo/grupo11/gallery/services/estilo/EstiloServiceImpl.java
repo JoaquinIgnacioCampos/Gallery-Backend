@@ -2,7 +2,6 @@ package com.uade.tpo.grupo11.gallery.services.estilo;
 
 import com.uade.tpo.grupo11.gallery.controllers.estilo.EstiloRequest;
 import com.uade.tpo.grupo11.gallery.entities.Estilo;
-import com.uade.tpo.grupo11.gallery.entities.TamanioLienzo;
 import com.uade.tpo.grupo11.gallery.exceptions.EstiloDuplicadoException;
 import com.uade.tpo.grupo11.gallery.exceptions.EstiloNotFoundException;
 import com.uade.tpo.grupo11.gallery.exceptions.ListaVaciaException;
