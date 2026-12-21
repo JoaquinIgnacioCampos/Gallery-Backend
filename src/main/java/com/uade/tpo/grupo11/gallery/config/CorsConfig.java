@@ -1,6 +1,9 @@
 package com.uade.tpo.grupo11.gallery.config;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,15 +16,22 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class CorsConfig {
 
+    // Origenes extra permitidos, separados por coma (variable CORS_ALLOWED_ORIGINS). En produccion es la URL del front
+    // desplegado, por ejemplo https://mi-front.vercel.app. Vacio: solo localhost.
+    @Value("${app.cors.allowed-origins:}")
+    private List<String> origenesPermitidos;
+
     // Declara desde que origenes, con que metodos y con que headers se acepta una peticion.
-    // Solo habilitamos localhost en cualquier puerto: es el front nuestro en desarrollo.
+    // Siempre se habilita localhost en cualquier puerto (el front en desarrollo) mas los origenes configurados.
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOriginPatterns(List.of(
+        List<String> origenes = new ArrayList<>(List.of(
                 "http://localhost:[*]",
                 "http://127.0.0.1:[*]"));
+        origenesPermitidos.stream().map(String::trim).filter(o -> !o.isEmpty()).forEach(origenes::add);
+        config.setAllowedOriginPatterns(origenes);
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 

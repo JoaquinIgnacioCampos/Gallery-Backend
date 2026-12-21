@@ -50,6 +50,8 @@ public class SecurityConfig {
                         // La pagina de error de Spring tiene que ser publica: si no, una excepcion
                         // no manejada se veria como un 401 y el front pediria login sin motivo.
                         .requestMatchers("/error").permitAll()
+                        // El chequeo de salud lo usan el hosting y el monitor de disponibilidad: no puede pedir login.
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
 
 
                         // El propio perfil de artista sale del token: sin login no hay "me". Solo lo tienen los

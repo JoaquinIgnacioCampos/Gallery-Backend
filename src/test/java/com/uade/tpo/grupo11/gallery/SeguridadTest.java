@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -40,6 +41,19 @@ class SeguridadTest extends IntegracionBase {
     void catalogoPublico() throws Exception {
         int codigo = estado(HttpMethod.GET, "/api/obras", null, null);
         assertThat(codigo).isIn(200, 204);
+    }
+
+    @Test
+    @DisplayName("CORS acepta localhost y el front configurado, y rechaza cualquier otro origen")
+    void origenesPermitidos() throws Exception {
+        assertThat(codigoDesde("http://localhost:5173")).isIn(200, 204);
+        assertThat(codigoDesde("https://front.test.local")).isIn(200, 204);
+        assertThat(codigoDesde("https://otro-sitio.test")).isEqualTo(403);
+    }
+
+    private int codigoDesde(String origen) throws Exception {
+        return mvc.perform(MockMvcRequestBuilders.get("/api/obras").header("Origin", origen))
+                .andReturn().getResponse().getStatus();
     }
 
     @Test
