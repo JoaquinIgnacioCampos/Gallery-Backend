@@ -1,5 +1,7 @@
 # Atelier Attack — Backend
 
+[![CI](https://github.com/JoaquinIgnacioCampos/Gallery-Backend/actions/workflows/ci.yml/badge.svg)](https://github.com/JoaquinIgnacioCampos/Gallery-Backend/actions/workflows/ci.yml)
+
 [Read in English](README.md)
 
 API REST de una galería online de obras originales: catálogo, carrito y compra (con una factura por artista),
@@ -24,6 +26,27 @@ Necesita Java 17 o superior, Docker y una cuenta de Cloudinary (solo para subir 
 
 Las tablas se crean solas al arrancar. La documentación interactiva está en
 [`/swagger-ui.html`](http://localhost:8080/swagger-ui.html).
+
+### O todo junto con Docker
+
+Copiar `.env.example` a `.env`, completar `JWT_SECRET` (y `CLOUDINARY_URL` para subir fotos) y ejecutar:
+
+```bash
+docker compose --profile app up --build
+```
+
+La API y su base de datos arrancan juntas en `http://localhost:8080`. La imagen no lleva secretos: toda la configuración
+llega por variables de entorno.
+
+## Tests
+
+```bash
+./mvnw verify
+```
+
+Los tests de integración levantan la aplicación completa contra un PostgreSQL descartable con Testcontainers, así que
+Docker tiene que estar abierto. Cubren el checkout (stock, facturas, precios congelados, descuentos, pagos simultáneos),
+el pago de encargos y la autenticación y autorización. También corren en cada push y pull request con GitHub Actions.
 
 ## Cómo está organizado
 
