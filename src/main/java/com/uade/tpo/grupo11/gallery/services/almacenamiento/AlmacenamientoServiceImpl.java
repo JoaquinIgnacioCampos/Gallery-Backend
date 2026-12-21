@@ -28,8 +28,23 @@ public class AlmacenamientoServiceImpl implements AlmacenamientoService {
     // recien cuando alguien intenta subir una foto.
     private final Cloudinary cloudinary;
 
-    public AlmacenamientoServiceImpl(@Value("${cloudinary.url:}") String cloudinaryUrl) {
-        this.cloudinary = cloudinaryUrl.isBlank() ? null : new Cloudinary(cloudinaryUrl);
+    // Carpeta donde caen las fotos de los visitantes en la demo publica (perfil demo). Vacia fuera de la demo.
+    private final String carpetaDeVisitantes;
+
+    public AlmacenamientoServiceImpl(@Value("${cloudinary.url:}") String cloudinaryUrl,
+                                     @Value("${app.demo.carpeta-visitantes:}") String carpetaDeVisitantes) {
+        this.cloudinary = cloudinaryUrl.isBlank() ? null : conectar(cloudinaryUrl);
+        this.carpetaDeVisitantes = carpetaDeVisitantes;
+    }
+
+    // El error original incluye la URL completa, con el api_secret: no se encadena para que no termine en los logs.
+    private static Cloudinary conectar(String cloudinaryUrl) {
+        try {
+            return new Cloudinary(cloudinaryUrl);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("La URL de Cloudinary no es valida. "
+                    + "Formato: cloudinary://api_key:api_secret@cloud_name, sin los signos < >");
+        }
     }
 
 
@@ -56,9 +71,10 @@ public class AlmacenamientoServiceImpl implements AlmacenamientoService {
     @Override
     public ImagenSubida subir(MultipartFile archivo, String carpeta) throws IOException {
         Map<?, ?> resultado;
+        String destino = carpetaDeVisitantes.isBlank() ? carpeta : carpetaDeVisitantes + "/" + carpeta;
         try {
             resultado = clienteConfigurado().uploader().upload(archivo.getBytes(),
-                    ObjectUtils.asMap("folder", carpeta, "resource_type", "image"));
+                    ObjectUtils.asMap("folder", destino, "resource_type", "image"));
         } catch (AlmacenamientoImagenException | IOException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -82,6 +98,10 @@ public class AlmacenamientoServiceImpl implements AlmacenamientoService {
     @Override
     public void borrar(String publicId) {
         if (publicId == null || publicId.isBlank()) {
+            return;
+        }
+        // En la demo publica las fotos originales no se borran: reiniciar la base no podria recuperarlas.
+        if (!carpetaDeVisitantes.isBlank() && !publicId.startsWith(carpetaDeVisitantes + "/")) {
             return;
         }
         try {
@@ -125,6 +145,19 @@ public class AlmacenamientoServiceImpl implements AlmacenamientoService {
                 }
             }
         });
+    }
+
+
+    @Override
+    public void borrarFotosDeVisitantes() {
+        if (cloudinary == null || carpetaDeVisitantes.isBlank()) {
+            return;
+        }
+        try {
+            cloudinary.api().deleteResourcesByPrefix(carpetaDeVisitantes + "/", ObjectUtils.emptyMap());
+        } catch (Exception e) {
+            log.warn("No se pudieron borrar las fotos de los visitantes", e);
+        }
     }
 
 

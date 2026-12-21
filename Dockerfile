@@ -13,7 +13,9 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -DskipTests package \
 # Etapa 2: la imagen final solo lleva el JRE y el jar, sin codigo fuente ni Maven.
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-RUN useradd --system --no-create-home gallery
+# curl lo usa el healthcheck de docker-compose.
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home gallery
 COPY --from=build /app/app.jar app.jar
 USER gallery
 EXPOSE 8080

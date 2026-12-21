@@ -31,4 +31,7 @@ public interface AlmacenamientoService {
 
     // Borra el archivo recien subido si la transaccion se revierte.
     void borrarSiSeRevierte(String publicId);
+
+    // Solo en la demo publica: borra todas las fotos que subieron los visitantes.
+    void borrarFotosDeVisitantes();
 }

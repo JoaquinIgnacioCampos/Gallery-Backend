@@ -25,7 +25,7 @@ You need Java 17+, Docker and a free [Cloudinary](https://cloudinary.com) accoun
 ./mvnw spring-boot:run      # on Windows: .\mvnw.cmd spring-boot:run
 ```
 
-Tables are created on startup. Interactive API documentation is at
+Flyway creates the tables on startup. Interactive API documentation is at
 [`/swagger-ui.html`](http://localhost:8080/swagger-ui.html).
 
 ### Or run everything with Docker
@@ -36,8 +36,35 @@ Copy `.env.example` to `.env`, set `JWT_SECRET` (and `CLOUDINARY_URL` to upload 
 docker compose --profile app up --build
 ```
 
-The API and its database start together at `http://localhost:8080`. The image contains no secrets: all configuration
+The API and its database start together at `http://localhost:8080`, with sample data (see [Demo mode](#demo-mode)). The image contains no secrets: all configuration
 comes from environment variables.
+
+## Configuration
+
+The `prod` profile reads everything from environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `prod`, or `prod,demo` to load the sample data |
+| `DB_URL` | JDBC URL, e.g. `jdbc:postgresql://host/db?sslmode=require` |
+| `DB_USER`, `DB_PASSWORD` | Database credentials |
+| `JWT_SECRET` | Key that signs the tokens, 32 characters or more |
+| `CORS_ALLOWED_ORIGINS` | Deployed frontend URL(s), comma-separated; localhost is always allowed |
+| `CLOUDINARY_URL` | Optional, only for photo uploads |
+| `PORT` | Optional, 8080 by default |
+
+The database schema lives in Flyway migrations (`src/main/resources/db/migration`). `/actuator/health` is the only
+actuator endpoint exposed.
+
+### Demo mode
+
+The `demo` profile loads sample data. Every day at 5 am (Argentina) it **wipes the database** and loads it again, so
+visitors can change anything safely; never use it with real data. Original photos cannot be deleted.
+
+| Account | Email | Password |
+|---|---|---|
+| Client | `cliente1@gallery.com` | `Demo1234!` |
+| Artist | `artista1@gallery.com` | `Demo1234!` |
 
 ## Tests
 

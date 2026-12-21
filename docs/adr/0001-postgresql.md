@@ -13,6 +13,6 @@ to end against it.
 ## Consequences
 - MySQL's default collation ignored case and accents; PostgreSQL does not. To keep the previous behaviour, email,
   username and style-name lookups compare in lower case, and text searches go through the `unaccent` extension
-  (`schema.sql` creates it on startup).
+  (the first Flyway migration creates it).
 - Queries use JPQL only, with no native SQL, so the change stayed small.
 - A local database is one `docker compose up -d` away, with no MySQL install.
