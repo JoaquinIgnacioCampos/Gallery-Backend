@@ -30,8 +30,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gallery
       SPRING_DATASOURCE_USERNAME: gallery
       SPRING_DATASOURCE_PASSWORD: gallery
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_SQL_INIT_MODE: always
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       APPLICATION_SECURITY_JWT_SECRETKEY: "${JWT_SECRET:?Falta JWT_SECRET, copiar .env.example a .env y completarlo}"
       APPLICATION_SECURITY_JWT_EXPIRATION: "86400000"
       CLOUDINARY_URL: ${CLOUDINARY_URL:-}
