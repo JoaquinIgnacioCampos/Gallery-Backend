@@ -24,7 +24,7 @@ Necesita Java 17 o superior, Docker y una cuenta de Cloudinary (solo para subir 
 ./mvnw spring-boot:run      # en Windows: .\mvnw.cmd spring-boot:run
 ```
 
-Las tablas se crean solas al arrancar. La documentación interactiva está en
+Flyway crea las tablas al arrancar. La documentación interactiva está en
 [`/swagger-ui.html`](http://localhost:8080/swagger-ui.html).
 
 ### O todo junto con Docker
@@ -35,8 +35,36 @@ Copiar `.env.example` a `.env`, completar `JWT_SECRET` (y `CLOUDINARY_URL` para 
 docker compose --profile app up --build
 ```
 
-La API y su base de datos arrancan juntas en `http://localhost:8080`. La imagen no lleva secretos: toda la configuración
+La API y su base de datos arrancan juntas en `http://localhost:8080`, con datos de ejemplo (ver [Modo demo](#modo-demo)). La imagen no lleva secretos: toda la configuración
 llega por variables de entorno.
+
+## Configuración
+
+El perfil `prod` toma todo de variables de entorno:
+
+| Variable | Para qué |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `prod`, o `prod,demo` para cargar los datos de ejemplo |
+| `DB_URL` | URL JDBC, por ejemplo `jdbc:postgresql://host/db?sslmode=require` |
+| `DB_USER`, `DB_PASSWORD` | Credenciales de la base |
+| `JWT_SECRET` | Clave que firma los tokens, de 32 caracteres o más |
+| `CORS_ALLOWED_ORIGINS` | URL(s) del front desplegado, separadas por coma; localhost siempre está permitido |
+| `CLOUDINARY_URL` | Opcional, solo para subir fotos |
+| `PORT` | Opcional, 8080 por defecto |
+
+El esquema de la base está en migraciones de Flyway (`src/main/resources/db/migration`). `/actuator/health` es el único
+endpoint de actuator expuesto.
+
+### Modo demo
+
+El perfil `demo` carga datos de ejemplo. Todos los días a las 5 (hora de Argentina) **borra la base** y la vuelve a
+cargar, así los visitantes pueden cambiar cualquier cosa; no usarlo nunca con datos reales. Las fotos originales no se
+pueden borrar.
+
+| Cuenta | Mail | Clave |
+|---|---|---|
+| Cliente | `cliente1@gallery.com` | `Demo1234!` |
+| Artista | `artista1@gallery.com` | `Demo1234!` |
 
 ## Tests
 
