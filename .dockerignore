@@ -1,0 +1,12 @@
+# Nada de esto entra a la imagen. Lo importante: application.properties local tiene secretos.
+src/main/resources/application.properties
+.env
+.env.*
+!.env.example
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.md
+docs/

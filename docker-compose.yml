@@ -1,4 +1,6 @@
-# Base de datos local para desarrollo. Las credenciales son solo para esta maquina.
+# `docker compose up -d` levanta solo la base de datos (para correr la API desde el IDE).
+# `docker compose --profile app up --build` levanta la base y la API juntas (hace falta un .env: ver .env.example).
+# Las credenciales de la base son solo para esta maquina.
 services:
   db:
     image: postgres:17-alpine
@@ -15,6 +17,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gallery
+      SPRING_DATASOURCE_USERNAME: gallery
+      SPRING_DATASOURCE_PASSWORD: gallery
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SQL_INIT_MODE: always
+      APPLICATION_SECURITY_JWT_SECRETKEY: "${JWT_SECRET:?Falta JWT_SECRET, copiar .env.example a .env y completarlo}"
+      APPLICATION_SECURITY_JWT_EXPIRATION: "86400000"
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
 
 volumes:
   gallery-db:
