@@ -26,14 +26,20 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"
+    # Los mismos perfiles y variables que en produccion. "demo" carga los datos de ejemplo.
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gallery
-      SPRING_DATASOURCE_USERNAME: gallery
-      SPRING_DATASOURCE_PASSWORD: gallery
-      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
-      APPLICATION_SECURITY_JWT_SECRETKEY: "${JWT_SECRET:?Falta JWT_SECRET, copiar .env.example a .env y completarlo}"
-      APPLICATION_SECURITY_JWT_EXPIRATION: "86400000"
+      SPRING_PROFILES_ACTIVE: prod,demo
+      DB_URL: jdbc:postgresql://db:5432/gallery
+      DB_USER: gallery
+      DB_PASSWORD: gallery
+      JWT_SECRET: "${JWT_SECRET:?Falta JWT_SECRET, copiar .env.example a .env y completarlo}"
       CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
 
 volumes:
   gallery-db:
